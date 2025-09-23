@@ -1,20 +1,28 @@
 'use client'
-
 import Image from 'next/image'
 import logoNartelie from '../../assets/logo-n-nartelie.png'
 import Link from 'next/link'
 import { useState } from 'react'
-import { Menu } from 'lucide-react'
+import NavItem, { NavItemInterface } from './NavItem'
+import { usePathname } from 'next/navigation'
+import { FaBars, FaXmark } from "react-icons/fa6";
 
 const NavBar = () => {
-  const [isOpen, setIsOpen] = useState(false)
+  const [openMenu, setOpenMenu] = useState<boolean>(false)
 
+  const items: NavItemInterface[] = [
+    { url: '#produtos', label: 'Produtos' },
+    { url: '#colecoes', label: 'Coleções' },
+    { url: '#contato', label: 'Contato' }
+  ]
+
+  const pathname = usePathname();
   return (
     <nav className='absolute flex items-center justify-between px-5 py-2 h-[20%] w-full rounded-b-3xl bg-white'>
       <Link href={"/"} className='flex items-center gap-3'>
         <Image
           src={logoNartelie}
-          alt='Logo Nartêlie'
+          alt='Nartêlie'
           height={65}
           width={65}
           priority={true}
@@ -24,32 +32,42 @@ const NavBar = () => {
         <h1 className='text-blue text-xl'>Narteliê Papelaria Personalizada</h1>
       
       </Link>
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="block md:hidden focus:outline-none"
-      >
-       <Menu />
 
+      {/* Menu Desktop */}
+      <ul className={`md:flex items-center md:gap-5 hidden ${openMenu ? 'block' : ''}`} >
+
+        {items.map((item, index) => (
+          <NavItem
+            key={index}
+            url={item.url}
+            label={item.label}
+            isActive={pathname === item.url}
+          />
+            
+        ))}
+      </ul>
+
+      {/* Menu mobile */}
+      {openMenu && (
+        <ul className='fixed flex flex-col justify-evenly items-center bg-white gap-2 
+        left-142  h-60 top-20 p-2 space-y-2 rounded-2xl' >
+        {items.map((item, index) => (
+          <NavItem
+            key={index}
+            url={item.url}
+            label={item.label}
+            isActive={pathname === item.url}
+          /> 
+        ))}
+        </ul>
+      )}
+      <button
+        onClick={() => setOpenMenu(!openMenu)}
+        className='md:hidden cursor-pointer hover:bg-black'>
+        {openMenu ? <FaXmark size={40} color='#3e719e' /> :
+          <FaBars size={40} color='#3e719e' />}
 
       </button>
-      {/* Menu tela grande */}
-      <ul className={`${isOpen ? 'block' : 'hidden'} md:flex md:items-center md:space-x-4 w-full md:w-auto mt-4 md:mt-0 absolute md:relative top-full left-0 bg-gray-900 md:bg-transparent p-4 md:p-0`}>
-        <li>
-          <Link href="#produtos" className='text-blue text-xl font-normal'>
-            Produtos
-          </Link>
-        </li>
-        <li>
-          <Link href="#colecoes" className='text-blue text-xl font-normal'>
-            Colecoes
-          </Link>
-        </li>
-        <li>
-          <Link href="#contato" className='text-blue text-xl font-normal'>
-            Contato
-          </Link>
-        </li>
-      </ul>
     </nav>
   )
 }
